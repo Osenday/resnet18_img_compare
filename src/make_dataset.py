@@ -1,12 +1,13 @@
 import os, logging
+import shutil
 from pathlib import Path
 from dotenv import load_dotenv
+from torchgeo.datasets import RESISC45
 
 load_dotenv(dotenv_path=Path(__file__).resolve().parent.parent / '.env')
-
 from kaggle.api.kaggle_api_extended import KaggleApi
 from tqdm import tqdm
-from torchgeo.datasets import RESISC45
+
 
 logging.basicConfig(level=logging.INFO, format='%(levelname)s: %(message)s')
 
@@ -15,13 +16,13 @@ OUTPUT_DIR = Path("./data/raw/")
 RESISC45_TEMP_FILES = ['NWPU-RESISC45.zip', 'resisc45-test.txt', 'resisc45-train.txt', 'resisc45-val.txt']
 
 DATASETS = {
-    "AID": "jiayuanchengala/aid-scene-classification-datasets",
-    "Cityscape Dataset": "yessicatuteja/skycity-the-city-landscape-dataset",
-    "Aerial_Landscapes": "ankit1743/skyview-an-aerial-landscape-dataset"
+    # "AID": "jiayuanchengala/aid-scene-classification-datasets",
+    # "Cityscape Dataset": "yessicatuteja/skycity-the-city-landscape-dataset",
+    # "Aerial_Landscapes": "ankit1743/skyview-an-aerial-landscape-dataset"
     }
 
 
-def download_resisc45(output_path: Path):
+def download_resisc45(output_path: Path) -> None:
     target_dir = output_path / "NWPU-RESISC45"
 
     if target_dir.exists():
@@ -40,7 +41,7 @@ def download_resisc45(output_path: Path):
         logging.error(f"error durante la descarga o limpieza: {e}")
 
 
-def download_dataset(api, name, dataset, download_path):
+def download_dataset(api, name, dataset, download_path) -> None:
     os.makedirs(download_path, exist_ok=True)
 
     if (Path(OUTPUT_DIR) / name).exists():
@@ -52,6 +53,46 @@ def download_dataset(api, name, dataset, download_path):
     print("¡Proceso completado!")
 
 
+def clean_categories(output_path: Path) -> None:
+    rename_rules = {
+        "NWPU-RESISC45": {
+            "commercial_area": "comercial",
+            "parking_lot": "parking",
+            "circular_farmland": "farmland",
+            "rectangular_farmland": "farmland",
+            "storage_tank": "StorageTanks",
+            "meadow": "grassland",
+        },
+        "AID": {
+            "Meadow": "grassland",
+        }    }
+    for dataset, mapping in rename_rules.items():
+        dataset_path = output_path / dataset
+
+        for old_name, new_name in mapping.items():
+            old_path = dataset_path / old_name
+            new_path = dataset_path / new_name
+
+            if not old_path.exists():
+                print(f"{old_path} no existe, se omite.")
+                continue
+
+            # If target folder already exists, merge contents
+            if new_path.exists():
+                for item in old_path.iterdir():
+                    target = new_path / item.name
+                    if target.exists():
+                        print(f"{target} ya existe, se omite.")
+                    else:
+                        shutil.move(str(item), str(target))
+                old_path.rmdir()
+                print(f"Contenido de {old_name} movido a {new_name}")
+
+            else:
+                old_path.rename(new_path)
+                print(f"{old_name} -> {new_name}")
+
+
 def main():
     api = KaggleApi()
     api.authenticate()
@@ -59,7 +100,7 @@ def main():
 
     for name, dataset in tqdm(DATASETS.items(), desc="Datasets", unit="dataset"):
         download_dataset(api, name, dataset, OUTPUT_DIR)
-
+    clean_categories(OUTPUT_DIR)
 
 if __name__ == "__main__":
     main()
