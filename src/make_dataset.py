@@ -56,7 +56,7 @@ def download_dataset(api, name, dataset, download_path) -> None:
 def clean_categories(output_path: Path) -> None:
     rename_rules = {
         "NWPU-RESISC45": {
-            "commercial_area": "comercial",
+            "commercial_area": "commercial",
             "parking_lot": "parking",
             "circular_farmland": "farmland",
             "rectangular_farmland": "farmland",
