@@ -15,10 +15,11 @@ OUTPUT_DIR = Path("./data/raw/")
 
 RESISC45_TEMP_FILES = ['NWPU-RESISC45.zip', 'resisc45-test.txt', 'resisc45-train.txt', 'resisc45-val.txt']
 
+# Nombres originales de los datasets
 DATASETS = {
-    # "AID": "jiayuanchengala/aid-scene-classification-datasets",
-    # "Cityscape Dataset": "yessicatuteja/skycity-the-city-landscape-dataset",
-    # "Aerial_Landscapes": "ankit1743/skyview-an-aerial-landscape-dataset"
+    "AID": "jiayuanchengala/aid-scene-classification-datasets",
+    "Cityscape Dataset": "yessicatuteja/skycity-the-city-landscape-dataset",
+    "Aerial_Landscapes": "ankit1743/skyview-an-aerial-landscape-dataset"
     }
 
 
@@ -56,15 +57,22 @@ def download_dataset(api, name, dataset, download_path) -> None:
 def clean_categories(output_path: Path) -> None:
     rename_rules = {
         "NWPU-RESISC45": {
-            "commercial_area": "commercial",
-            "parking_lot": "parking",
+            "baseball_diamond": "BaseballField",
             "circular_farmland": "farmland",
-            "rectangular_farmland": "farmland",
-            "storage_tank": "StorageTanks",
+            "commercial_area": "commercial",
+            "dense_residential": "residential",
             "meadow": "grassland",
+            "medium_residential": "residential",
+            "parking_lot": "parking",
+            "rectangular_farmland": "farmland",
+            "sparse_residential": "residential",
+            "storage_tank": "StorageTanks",
         },
         "AID": {
+            "DenseResidential": "residential",
             "Meadow": "grassland",
+            "MediumResidential": "residential",
+            "SparseResidential": "residential",
         }    }
     for dataset, mapping in rename_rules.items():
         dataset_path = output_path / dataset
