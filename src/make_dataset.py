@@ -61,6 +61,7 @@ def clean_categories(output_path: Path) -> None:
             "circular_farmland": "farmland",
             "commercial_area": "commercial",
             "dense_residential": "residential",
+            "farmland": "agriculture",
             "industrial_area": "industrial",
             "meadow": "grassland",
             "medium_residential": "residential",
@@ -70,11 +71,20 @@ def clean_categories(output_path: Path) -> None:
             "storage_tank": "StorageTanks",
         },
         "AID": {
+            "Center": "dome_structure",
             "DenseResidential": "residential",
+            "Farmland": "agriculture",
             "Meadow": "grassland",
             "MediumResidential": "residential",
+            "Pond": "lake",
+            "Port": "harbor",
             "SparseResidential": "residential",
-        }    }
+            "Viaduct": "highway",
+        },
+        "Aerial_Landscapes": {
+            "Port": "harbor",
+        }
+    }
     for dataset, mapping in rename_rules.items():
         dataset_path = output_path / dataset
 
