@@ -61,6 +61,7 @@ def clean_categories(output_path: Path) -> None:
             "circular_farmland": "farmland",
             "commercial_area": "commercial",
             "dense_residential": "residential",
+            "industrial_area": "industrial",
             "meadow": "grassland",
             "medium_residential": "residential",
             "parking_lot": "parking",
